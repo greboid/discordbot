@@ -1,13 +1,56 @@
-<div>
+<h1>Overview</h1>
+<dl class="stats">
+  <div><dt>Servers</dt><dd>{{servers.length}}</dd></div>
+  <div><dt>Uptime</dt><dd>{{bot.uptime}}</dd></div>
+  <div><dt>Gateway ping</dt><dd>{{bot.ping}}</dd></div>
+</dl>
+
+<section>
+  <h2>Servers</h2>
   {{#if servers}}
-    <ul>
-    {{#each servers}}
-      {{#with this}}
-        <li><a href="/server/{{id}}">{{name}}</a></li>
-      {{/with}}
-    {{/each}}
+    <ul class="cards">
+      {{#each servers}}
+        <li>
+          <a class="card" href="/server/{{id}}">
+            {{> icon}}
+            <span><strong>{{name}}</strong><small>{{members}} members · {{games}} game channels</small></span>
+          </a>
+        </li>
+      {{/each}}
     </ul>
   {{else}}
-    <p>No Servers</p>
+    <p class="empty">{{#if bot.connected}}The bot is not in any servers.{{else}}The bot is not connected to Discord.{{/if}}</p>
   {{/if}}
-</div>
+</section>
+
+<section>
+  <h2>Configuration</h2>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Option</th><th>Used by</th><th>Status</th></tr></thead>
+      <tbody>
+      {{#each config}}
+        <tr>
+          <td><code>{{name}}</code></td>
+          <td>{{use}}</td>
+          <td><span class="badge {{#if ok}}good{{else}}bad{{/if}}">{{#if ok}}OK{{else}}Problem{{/if}}</span> {{detail}}</td>
+        </tr>
+      {{/each}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Slash commands</h2>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Command</th><th>Description</th></tr></thead>
+      <tbody>
+      {{#each commands}}
+        <tr><td><code>{{usage}}</code></td><td>{{description}}</td></tr>
+      {{/each}}
+      </tbody>
+    </table>
+  </div>
+</section>

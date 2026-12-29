@@ -1,19 +1,10 @@
-import {
-  ChannelType,
-  EmbedBuilder,
-  InteractionContextType,
-  MessageFlags,
-  PermissionsBitField,
-  SlashCommandBuilder,
-  userMention,
-} from 'discord.js'
-import {createHuntFilesAndGetLink} from '../lib/googledocs.js'
+import {InteractionContextType, MessageFlags, PermissionsBitField, SlashCommandBuilder} from 'discord.js'
+import {ActionError} from '../lib/actionError.js'
+import {createHunt, getPuzzlesChannel} from '../lib/hunts.js'
 import {logger} from '../lib/logger.js'
 
 /**
  * @typedef {import('discord.js').ChatInputCommandInteraction} ChatInputCommandInteraction
- * @typedef {import('discord.js').GuildTextBasedChannel} GuildTextBasedChannmel
- * @typedef {import('discord.js').Message} Message
  */
 
 export default class NewHuntDocs {
@@ -31,8 +22,8 @@ export default class NewHuntDocs {
    * @return {Promise<void>}
    */
   execute = async (client, interaction) => {
-    const puzzlesChannel = await interaction.guild.channels.fetch(process.env.PUZZLES_CHANNEL).catch(() => null)
-    if (!puzzlesChannel || !puzzlesChannel.isTextBased()) {
+    const puzzlesChannel = getPuzzlesChannel(interaction.guild)
+    if (!puzzlesChannel) {
       await interaction.reply({content: 'Unable to find the puzzles channel', flags: MessageFlags.Ephemeral})
       return
     }
@@ -41,36 +32,16 @@ export default class NewHuntDocs {
       return
     }
     await interaction.deferReply({flags: MessageFlags.Ephemeral})
-    const huntName = interaction.options.getString('name')
     try {
-      const thread = await puzzlesChannel.threads.create({
-        name: huntName,
-        type: ChannelType.PrivateThread,
-      })
-      await thread.join()
+      await createHunt(interaction.guild, interaction.options.getString('name'))
       await interaction.editReply({content: 'Hunt created'})
-      let msg = await thread.send({content: 'Creating hunt Docs'})
-      const embed = await createDocs(huntName)
-      msg = await msg.edit({content: '', embeds: [embed]})
-      try {
-        await msg.pin()
-      } catch (pinError) {
-        logger.error(`Unable to pin hunt message: ${pinError}`)
-      }
-      await thread.send({content: `${userMention(process.env.PUZZLES_BOT)} - You're needed in here please!`})
     } catch (error) {
-      logger.error(`Unable to create hunt docs ${error}`)
-      await interaction.editReply({content: 'Unable to create docs'})
+      if (error instanceof ActionError) {
+        await interaction.editReply({content: error.message})
+        return
+      }
+      logger.error(`Unable to create hunt ${error}`)
+      await interaction.editReply({content: 'Unable to create hunt'})
     }
   }
-}
-
-const createDocs = async (huntName) => {
-  const sheet = await createHuntFilesAndGetLink(process.env.DRIVE_PARENT_FOLDER,
-      process.env.DRIVE_TEMPLATE_DOC, huntName)
-  return new EmbedBuilder().
-      setTitle('Hunt docs').
-      setDescription(` - [Sheet](${sheet})`).
-      setColor('#a51d2d').
-      setFooter({text: 'Good luck!'})
 }

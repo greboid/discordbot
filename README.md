@@ -18,6 +18,10 @@ login will fail.
 The web UI requires Discord OAuth login. Create an OAuth2 application in the
 Discord developer portal with a redirect URI of `<WEB_URL>/callback`.
 
+It shows the bot and configuration status, creates game channels and puzzle
+hunts, and manages who has each game role. Any Discord user who can log in has
+full access to every server, so do not expose it publicly.
+
 ## Config Options
 
 | **Base Settings**        | **Description**                          |

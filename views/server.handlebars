@@ -1,5 +1,79 @@
-<div>
-  {{#with server}}
-    <h1>{{name}}</h1>
-  {{/with}}
-</div>
+<nav class="crumbs"><a href="/">Overview</a> / {{server.name}}</nav>
+<div class="title">{{#with server}}{{> icon}}{{/with}}<h1>{{server.name}}</h1></div>
+<dl class="stats">
+  <div><dt>Members</dt><dd>{{server.members}}</dd></div>
+  <div><dt>Channels</dt><dd>{{server.channels}}</dd></div>
+  <div><dt>Roles</dt><dd>{{server.roles}}</dd></div>
+</dl>
+
+{{#if missingPermissions}}
+  <p class="notice error">The bot does not have the {{missingPermissions}} permission in this server, so some actions will fail.</p>
+{{/if}}
+{{#unless membersLoaded}}
+  <p class="notice error">The full member list could not be loaded, so member counts may be too low.</p>
+{{/unless}}
+
+<section>
+  <h2>Game channels</h2>
+  {{#if gameCategory}}
+    <form class="row" method="post" action="/server/{{server.id}}/games">
+      <label for="game-name">New game</label>
+      <input id="game-name" name="name" maxlength="100" required autocomplete="off">
+      <button data-busy="Creating…">Create channel</button>
+    </form>
+    {{#if games}}
+      <div class="panel scroll">
+        <table>
+          <thead><tr><th>Channel</th><th>Role</th><th class="number">Members</th></tr></thead>
+          <tbody>
+          {{#each games}}
+            <tr>
+              <td><a href="/server/{{../server.id}}/games/{{id}}">#{{name}}</a></td>
+              <td>{{#if role}}{{role}}{{else}}<span class="muted">Not identified</span>{{/if}}</td>
+              <td class="number">{{#if role}}{{members}}{{else}}–{{/if}}</td>
+            </tr>
+          {{/each}}
+          </tbody>
+        </table>
+      </div>
+    {{else}}
+      <p class="empty">There are no channels in {{gameCategory}} yet.</p>
+    {{/if}}
+  {{else}}
+    <p class="empty">The category set in <code>GAMECHAN_CATEGORY</code> is not in this server.</p>
+  {{/if}}
+</section>
+
+<section>
+  <h2>Puzzle hunts</h2>
+  {{#if puzzlesChannel}}
+    <form class="row" method="post" action="/server/{{server.id}}/hunts">
+      <label for="hunt-name">New hunt</label>
+      <input id="hunt-name" name="name" maxlength="100" required autocomplete="off">
+      <button data-busy="Creating…">Create hunt</button>
+    </form>
+    <p class="muted">Creates a private thread in #{{puzzlesChannel}} and a spreadsheet in Google Drive.</p>
+    {{#if huntsFailed}}
+      <p class="notice error">The list of hunts could not be loaded from Discord.</p>
+    {{else if hunts}}
+      <div class="panel scroll">
+        <table>
+          <thead><tr><th>Hunt</th><th>Created</th><th>Status</th></tr></thead>
+          <tbody>
+          {{#each hunts}}
+            <tr>
+              <td><a href="{{url}}" target="_blank" rel="noopener">{{name}}</a></td>
+              <td>{{created}}</td>
+              <td>{{#if archived}}<span class="badge">Archived</span>{{else}}<span class="badge good">Active</span>{{/if}}</td>
+            </tr>
+          {{/each}}
+          </tbody>
+        </table>
+      </div>
+    {{else}}
+      <p class="empty">No hunts have been created yet.</p>
+    {{/if}}
+  {{else}}
+    <p class="empty">The channel set in <code>PUZZLES_CHANNEL</code> is not in this server.</p>
+  {{/if}}
+</section>

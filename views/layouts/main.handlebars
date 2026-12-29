@@ -2,10 +2,25 @@
 <html lang="en-gb">
 <head>
   <meta charset="utf-8">
-  <title>Sumo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{#if title}}{{title}} · {{/if}}{{bot.name}}</title>
   <link href="/main.css" rel="stylesheet" type="text/css">
+  <script src="/main.js" defer></script>
 </head>
 <body>
-{{{body}}}
+<header>
+  <a class="brand" href="/">{{bot.name}}</a>
+  <span class="badge {{#if bot.connected}}good{{else}}bad{{/if}}">{{#if bot.connected}}Connected{{else}}Disconnected{{/if}}</span>
+  {{#if user}}
+    <span class="account">{{user.username}} <a href="/logout">Log out</a></span>
+  {{/if}}
+</header>
+<main>
+  {{#if flash}}
+    <p class="notice {{flash.type}}" role="status">{{flash.message}}</p>
+  {{/if}}
+  {{{body}}}
+</main>
 </body>
 </html>

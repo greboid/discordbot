@@ -1,12 +1,6 @@
-import {
-  ChannelType,
-  InteractionContextType,
-  MessageFlags,
-  PermissionFlagsBits,
-  PermissionsBitField,
-  SlashCommandBuilder,
-} from 'discord.js'
-import {getOrCreateRole} from '../lib/roles.js'
+import {InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder} from 'discord.js'
+import {ActionError} from '../lib/actionError.js'
+import {createGame} from '../lib/games.js'
 import {logger} from '../lib/logger.js'
 
 export default class NewGameChannel {
@@ -28,42 +22,13 @@ export default class NewGameChannel {
     await interaction.deferReply({flags: MessageFlags.Ephemeral})
     try {
       await interaction.editReply({content: 'Creating game channel, bear with me'})
-      const gameName = interaction.options.getString('name')
-      const role = await getOrCreateRole(interaction.guild, gameName)
-      if (!role) {
-        await interaction.editReply({content: "Can't find or create role, stopping"})
-        return
-      }
-      const channel = interaction.guild.channels.cache.find(
-          channel => channel.name === gameName && channel.parent?.id === process.env.GAMECHAN_CATEGORY)
-      if (channel) {
-        await interaction.editReply({content: 'Channel already exists, stopping'})
-        return
-      }
-      const permissionOverwrites = [
-        {
-          id: interaction.guild.id,
-          deny: [PermissionsBitField.Flags.ViewChannel],
-        }, {
-          id: role.id,
-          allow: [PermissionsBitField.Flags.ViewChannel],
-        }, {
-          id: client.user.id,
-          allow: [
-            PermissionsBitField.Flags.ViewChannel,
-            PermissionsBitField.Flags.ManageRoles,
-            PermissionsBitField.Flags.SendMessages,
-          ],
-        },
-      ]
-      await interaction.guild.channels.create({
-        name: gameName,
-        parent: process.env.GAMECHAN_CATEGORY,
-        type: ChannelType.GuildText,
-        permissionOverwrites,
-      })
+      await createGame(interaction.guild, interaction.options.getString('name'))
       await interaction.editReply({content: 'Channel created'})
     } catch (error) {
+      if (error instanceof ActionError) {
+        await interaction.editReply({content: error.message})
+        return
+      }
       logger.error(`Error creating game channel : ${error}`)
       await interaction.editReply({content: 'There was an error creating the game role and channel'})
     }

@@ -1,0 +1,63 @@
+<nav class="crumbs"><a href="/">Overview</a> / <a href="/server/{{server.id}}">{{server.name}}</a> / #{{game.name}}</nav>
+<div class="title"><h1>#{{game.name}}</h1><a href="{{game.url}}" target="_blank" rel="noopener">Open in Discord</a></div>
+
+{{#if role}}
+  <p class="muted">Members of the <strong>{{role.name}}</strong> role can see this channel.</p>
+  {{#unless role.editable}}
+    <p class="notice error">The bot cannot assign this role. It needs the Manage Roles permission and a role above {{role.name}}.</p>
+  {{/unless}}
+  {{#unless membersLoaded}}
+    <p class="notice error">The full member list could not be loaded, so some members may be missing.</p>
+  {{/unless}}
+
+  {{#if role.editable}}
+    <section>
+      <h2>Add members</h2>
+      <form class="row" method="get">
+        <label for="q">Find a member</label>
+        <input id="q" name="q" type="search" value="{{query}}" required autocomplete="off">
+        <button class="secondary">Search</button>
+      </form>
+      {{#if matches}}
+        <ul class="panel people">
+          {{#each matches}}
+            <li>
+              {{> member}}
+              <form method="post" action="/server/{{../server.id}}/games/{{../game.id}}/members">
+                <input type="hidden" name="member" value="{{id}}">
+                <input type="hidden" name="q" value="{{../query}}">
+                <button name="action" value="add" aria-label="Add {{name}}">Add</button>
+              </form>
+            </li>
+          {{/each}}
+        </ul>
+        {{#if moreMatches}}<p class="muted">{{moreMatches}} more not shown. Use a more specific search.</p>{{/if}}
+      {{else if query}}
+        <p class="empty">No members without this role match “{{query}}”.</p>
+      {{/if}}
+    </section>
+  {{/if}}
+
+  <section>
+    <h2>Current members ({{members.length}})</h2>
+    {{#if members}}
+      <ul class="panel people">
+        {{#each members}}
+          <li>
+            {{> member}}
+            {{#if ../role.editable}}
+              <form method="post" action="/server/{{../server.id}}/games/{{../game.id}}/members">
+                <input type="hidden" name="member" value="{{id}}">
+                <button class="secondary" name="action" value="remove" aria-label="Remove {{name}}">Remove</button>
+              </form>
+            {{/if}}
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p class="empty">Nobody has this role yet.</p>
+    {{/if}}
+  </section>
+{{else}}
+  <p class="empty">No game role could be identified from this channel's permissions, so its members cannot be managed here.</p>
+{{/if}}
