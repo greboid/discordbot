@@ -52,7 +52,7 @@
       <input id="hunt-name" name="name" maxlength="100" required autocomplete="off">
       <button data-busy="Creating…">Create hunt</button>
     </form>
-    <p class="muted">Creates a private thread in #{{puzzlesChannel}} and a spreadsheet in Google Drive.</p>
+    <p class="muted">Creates a public thread in #{{puzzlesChannel}} and a spreadsheet in Google Drive, then announces both in the channel.</p>
     {{#if huntsFailed}}
       <p class="notice error">The list of hunts could not be loaded from Discord.</p>
     {{else if hunts}}
